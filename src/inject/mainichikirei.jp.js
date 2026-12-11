@@ -1,17 +1,9 @@
 const utils = require("../utils.js");
 const { filters } = require("../utils/url-utils.js");
-function getLargeImg(url) {
-    const func = utils.getSizeGuessingFunc(9);
-    let ret = func(url);
-    ret["type"] = "msg";
-    return ret;
-}
 
 // Some articles render the photolist thumbnails with a broken placeholder src (literally
-// "filename3") and only expose the real image via srcset, at a small 240x160/360x240 preview.
-// Fall back to srcset's largest candidate when src isn't a real storage.mainichikirei.jp URL,
-// and upsize it to w=1200,h=800 -- the resolution the site's own main photo display uses --
-// instead of keeping the tiny thumbnail.
+// "filename3") and only expose the real image via srcset. Fall back to srcset's largest
+// candidate when src isn't a real storage.mainichikirei.jp URL.
 function extractImgUrl(dom) {
     const src = dom.src;
     if (src && src.indexOf("storage.mainichikirei.jp") > -1) {
@@ -21,10 +13,23 @@ function extractImgUrl(dom) {
         // srcset candidates are comma-separated, but this CDN's own URLs also contain commas
         // (w=240,h=160,...), so split only on commas immediately followed by another URL
         const candidates = dom.srcset.split(/,\s*(?=https?:\/\/)/);
-        const candidate = candidates[candidates.length - 1].trim().split(/\s+/)[0];
-        return candidate.replace(/w=\d+,h=\d+/, "w=1200,h=800");
+        return candidates[candidates.length - 1].trim().split(/\s+/)[0];
     }
     return src;
+}
+
+// Images are served through a resizing path such as
+// https://storage.mainichikirei.jp/w=360,f=webp:auto/images/2024/03/16/.../001_size10.jpg
+// Dropping the "w=...,f=..." segment gives the stored original (larger than any non-upscaled
+// variant), so keep the filename (_size10 etc.) as-is and only fall back to the resized url.
+const resizedPattern = /^(https:\/\/storage\.mainichikirei\.jp\/)[^/]*=[^/]*\/(images\/.+)$/;
+function getOriginalImg(url) {
+    const m = url?.match(resizedPattern);
+    return {
+        url: m ? m[1] + m[2] : url,
+        retries: m ? [url] : [],
+        type: "msg"
+    };
 }
 
 module.exports = {
@@ -33,23 +38,23 @@ module.exports = {
         // images in article
         utils.pushArray(o.images,
             utils.findImagesWithCssSelector(document,
-                ".article__wrap .photo__photo img", getLargeImg)
+                ".article__wrap .photo__photo img", getOriginalImg)
         );
         // images list at the end of article
         utils.pushArray(o.images,
             utils.findDOMsWithCssSelector(document,
-                ".article__wrap .article__photolist img", filters.chain(extractImgUrl, getLargeImg))
+                ".article__wrap .article__photolist img", filters.chain(extractImgUrl, getOriginalImg))
         );
 
         // image showing from slide show
         utils.pushArray(o.images,
             utils.findImagesWithCssSelector(document,
-                ".photo__wrap .photo__photo img", getLargeImg)
+                ".photo__wrap .pg-main img", getOriginalImg)
         );
         // image list in slide show
         utils.pushArray(o.images,
-            utils.findDOMsWithCssSelector(document,
-                ".photo__wrap .photo__photolist img", filters.chain(extractImgUrl, getLargeImg))
+            utils.findImagesWithCssSelector(document,
+                ".photo__wrap .pg-list img", getOriginalImg)
         );
 
         return require("./return-message").tabDownload(

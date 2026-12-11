@@ -1,6 +1,19 @@
 const {testDirectDownload, getBrowserFactory, dummyItems} = require("./testbase");
 let getBrowser = getBrowserFactory(beforeAll, afterAll);
 
+// expected tab-download item for a photo gallery image: original url, with the resized url as retry
+const WEBSITE_URL = "https://mainichikirei.jp/assets/favicons/browserconfig.xml#mid_";
+function tabImage(url, retryUrl) {
+    return {
+        filename: url.split("/").pop(),
+        retries: [{ websiteUrl: WEBSITE_URL + Buffer.from(retryUrl).toString("base64"), url: retryUrl }],
+        type: "tab",
+        url: url,
+        websiteCS: "inject-cs.js",
+        websiteUrl: WEBSITE_URL + Buffer.from(url).toString("base64")
+    };
+}
+
 describe("Test suite mainichikirei.jp", () => {
     test("article/20260808dog00m100011000a.html", async () => {
         await testDirectDownload(
@@ -8,34 +21,12 @@ describe("Test suite mainichikirei.jp", () => {
             "https://mainichikirei.jp/article/20260808dog00m100011000a.html",
             "mainichikirei.jp-article-20260808dog00m100011000a.html/",
             [
-                {
-                    "filename": "001.jpg",
-                    "type": "tab",
-                    "url": "https://storage.mainichikirei.jp/w=1200,h=800,f=webp:auto/images/2026/08/08/20260808dog00m100011000a/001.jpg",
-                    "websiteCS": "inject-cs.js",
-                    "websiteUrl": "https://mainichikirei.jp/assets/favicons/browserconfig.xml#mid_aHR0cHM6Ly9zdG9yYWdlLm1haW5pY2hpa2lyZWkuanAvdz0xMjAwLGg9ODAwLGY9d2VicDphdXRvL2ltYWdlcy8yMDI2LzA4LzA4LzIwMjYwODA4ZG9nMDBtMTAwMDExMDAwYS8wMDEuanBn"
-                },
-                {
-                    "filename": "002.jpg",
-                    "type": "tab",
-                    "url": "https://storage.mainichikirei.jp/w=1200,h=800,f=webp:auto/images/2026/08/08/20260808dog00m100011000a/002.jpg",
-                    "websiteCS": "inject-cs.js",
-                    "websiteUrl": "https://mainichikirei.jp/assets/favicons/browserconfig.xml#mid_aHR0cHM6Ly9zdG9yYWdlLm1haW5pY2hpa2lyZWkuanAvdz0xMjAwLGg9ODAwLGY9d2VicDphdXRvL2ltYWdlcy8yMDI2LzA4LzA4LzIwMjYwODA4ZG9nMDBtMTAwMDExMDAwYS8wMDIuanBn"
-                },
-                {
-                    "filename": "003.jpg",
-                    "type": "tab",
-                    "url": "https://storage.mainichikirei.jp/w=1200,h=800,f=webp:auto/images/2026/08/08/20260808dog00m100011000a/003.jpg",
-                    "websiteCS": "inject-cs.js",
-                    "websiteUrl": "https://mainichikirei.jp/assets/favicons/browserconfig.xml#mid_aHR0cHM6Ly9zdG9yYWdlLm1haW5pY2hpa2lyZWkuanAvdz0xMjAwLGg9ODAwLGY9d2VicDphdXRvL2ltYWdlcy8yMDI2LzA4LzA4LzIwMjYwODA4ZG9nMDBtMTAwMDExMDAwYS8wMDMuanBn"
-                },
-                {
-                    "filename": "004.jpg",
-                    "type": "tab",
-                    "url": "https://storage.mainichikirei.jp/w=1200,h=800,f=webp:auto/images/2026/08/08/20260808dog00m100011000a/004.jpg",
-                    "websiteCS": "inject-cs.js",
-                    "websiteUrl": "https://mainichikirei.jp/assets/favicons/browserconfig.xml#mid_aHR0cHM6Ly9zdG9yYWdlLm1haW5pY2hpa2lyZWkuanAvdz0xMjAwLGg9ODAwLGY9d2VicDphdXRvL2ltYWdlcy8yMDI2LzA4LzA4LzIwMjYwODA4ZG9nMDBtMTAwMDExMDAwYS8wMDQuanBn"
-                }
+                // article photo list is now w=240 thumbnails; originals expected, not the thumbnails
+                tabImage("https://storage.mainichikirei.jp/images/2026/08/08/20260808dog00m100011000a/001.jpg",
+                    "https://storage.mainichikirei.jp/w=1200,h=800,f=webp:auto/images/2026/08/08/20260808dog00m100011000a/001.jpg"),
+                ...["002", "003", "004"]
+                    .map(n => tabImage(`https://storage.mainichikirei.jp/images/2026/08/08/20260808dog00m100011000a/${n}.jpg`,
+                        `https://storage.mainichikirei.jp/w=240,f=webp:auto/images/2026/08/08/20260808dog00m100011000a/${n}.jpg`))
             ]);
     });
 
@@ -47,30 +38,27 @@ describe("Test suite mainichikirei.jp", () => {
                 "https://mainichikirei.jp/article/20240316dog00m100005000c.html?photo=001",
                 "mainichikirei.jp-article-20240316dog00m100005000c.html/",
                 [
-                    {
-                        "filename": "003_size9.jpg",
-                        "retries": [],
-                        "type": "tab",
-                        "url": "https://storage.mainichikirei.jp/w=2059,h=1341,f=webp:auto/images/2024/03/16/20240316dog00m100005000c/003_size9.jpg",
-                        "websiteCS": "inject-cs.js",
-                        "websiteUrl": "https://mainichikirei.jp/assets/favicons/browserconfig.xml#mid_aHR0cHM6Ly9zdG9yYWdlLm1haW5pY2hpa2lyZWkuanAvdz0yMDU5LGg9MTM0MSxmPXdlYnA6YXV0by9pbWFnZXMvMjAyNC8wMy8xNi8yMDI0MDMxNmRvZzAwbTEwMDAwNTAwMGMvMDAzX3NpemU5LmpwZw=="
-                    },
-                    {
-                        "filename": "001_size9.jpg",
-                        "retries": [],
-                        "type": "tab",
-                        "url": "https://storage.mainichikirei.jp/w=2043,h=1350,f=webp:auto/images/2024/03/16/20240316dog00m100005000c/001_size9.jpg",
-                        "websiteCS": "inject-cs.js",
-                        "websiteUrl": "https://mainichikirei.jp/assets/favicons/browserconfig.xml#mid_aHR0cHM6Ly9zdG9yYWdlLm1haW5pY2hpa2lyZWkuanAvdz0yMDQzLGg9MTM1MCxmPXdlYnA6YXV0by9pbWFnZXMvMjAyNC8wMy8xNi8yMDI0MDMxNmRvZzAwbTEwMDAwNTAwMGMvMDAxX3NpemU5LmpwZw=="
-                    },
-                    {
-                        "filename": "002_size9.jpg",
-                        "retries": [],
-                        "type": "tab",
-                        "url": "https://storage.mainichikirei.jp/w=1994,h=1351,f=webp:auto/images/2024/03/16/20240316dog00m100005000c/002_size9.jpg",
-                        "websiteCS": "inject-cs.js",
-                        "websiteUrl": "https://mainichikirei.jp/assets/favicons/browserconfig.xml#mid_aHR0cHM6Ly9zdG9yYWdlLm1haW5pY2hpa2lyZWkuanAvdz0xOTk0LGg9MTM1MSxmPXdlYnA6YXV0by9pbWFnZXMvMjAyNC8wMy8xNi8yMDI0MDMxNmRvZzAwbTEwMDAwNTAwMGMvMDAyX3NpemU5LmpwZw=="
-                    }
+                    tabImage("https://storage.mainichikirei.jp/images/2024/03/16/20240316dog00m100005000c/001_size10.jpg",
+                        "https://storage.mainichikirei.jp/w=1480,h=978,f=webp:auto/images/2024/03/16/20240316dog00m100005000c/001_size10.jpg"),
+                    tabImage("https://storage.mainichikirei.jp/images/2024/03/16/20240316dog00m100005000c/002_size10.jpg",
+                        "https://storage.mainichikirei.jp/w=360,f=webp:auto/images/2024/03/16/20240316dog00m100005000c/002_size10.jpg"),
+                    tabImage("https://storage.mainichikirei.jp/images/2024/03/16/20240316dog00m100005000c/003_size10.jpg",
+                        "https://storage.mainichikirei.jp/w=360,f=webp:auto/images/2024/03/16/20240316dog00m100005000c/003_size10.jpg")
+                ]);
+        });
+
+        // photo gallery rebuilt as .pg-main / .pg-list; originals (no w=,f= segment) are the largest real size
+        test("article/20261209dog00m100008000a.html?photo=001", async () => {
+            await testDirectDownload(
+                getBrowser(),
+                "https://mainichikirei.jp/article/20261209dog00m100008000a.html?photo=001",
+                "mainichikirei.jp-article-20261209dog00m100008000a.html/",
+                [
+                    tabImage("https://storage.mainichikirei.jp/images/2026/12/09/20261209dog00m100008000a/001.jpg",
+                        "https://storage.mainichikirei.jp/w=1200,h=799,f=webp:auto/images/2026/12/09/20261209dog00m100008000a/001.jpg"),
+                    ...["002", "003", "004", "005", "009", "010", "011", "012", "013", "015", "016", "017", "018", "019", "020", "021", "022"]
+                        .map(n => tabImage(`https://storage.mainichikirei.jp/images/2026/12/09/20261209dog00m100008000a/${n}.jpg`,
+                            `https://storage.mainichikirei.jp/w=360,f=webp:auto/images/2026/12/09/20261209dog00m100008000a/${n}.jpg`))
                 ]);
         });
 
@@ -90,48 +78,19 @@ describe("Test suite mainichikirei.jp", () => {
             "https://mainichikirei.jp/article/20240314dog00m100002000c.html?photo=002",
             "mainichikirei.jp-article-20240314dog00m100002000c.html/",
             [
-                {
-                    "filename": "006_size9.jpg",
-                    "imageUrl": "https://storage.mainichikirei.jp/images/2024/03/14/20240314dog00m100002000c/006_size9.jpg",
-                    "type": "tab",
-                    "websiteCS": "inject-cs.js",
-                    "websiteUrl": "https://mainichikirei.jp/assets/favicons/browserconfig.xml#mid_aHR0cHM6Ly9zdG9yYWdlLm1haW5pY2hpa2lyZWkuanAvaW1hZ2VzLzIwMjQvMDMvMTQvMjAyNDAzMTRkb2cwMG0xMDAwMDIwMDBjLzAwNl9zaXplOS5qcGc="
-                },
-                {
-                    "filename": "001_size9.jpg",
-                    "imageUrl": "https://storage.mainichikirei.jp/images/2024/03/14/20240314dog00m100002000c/001_size9.jpg",
-                    "type": "tab",
-                    "websiteCS": "inject-cs.js",
-                    "websiteUrl": "https://mainichikirei.jp/assets/favicons/browserconfig.xml#mid_aHR0cHM6Ly9zdG9yYWdlLm1haW5pY2hpa2lyZWkuanAvaW1hZ2VzLzIwMjQvMDMvMTQvMjAyNDAzMTRkb2cwMG0xMDAwMDIwMDBjLzAwMV9zaXplOS5qcGc="
-                },
-                {
-                    "filename": "002_size9.jpg",
-                    "imageUrl": "https://storage.mainichikirei.jp/images/2024/03/14/20240314dog00m100002000c/002_size9.jpg",
-                    "type": "tab",
-                    "websiteCS": "inject-cs.js",
-                    "websiteUrl": "https://mainichikirei.jp/assets/favicons/browserconfig.xml#mid_aHR0cHM6Ly9zdG9yYWdlLm1haW5pY2hpa2lyZWkuanAvaW1hZ2VzLzIwMjQvMDMvMTQvMjAyNDAzMTRkb2cwMG0xMDAwMDIwMDBjLzAwMl9zaXplOS5qcGc="
-                },
-                {
-                    "filename": "003_size9.jpg",
-                    "imageUrl": "https://storage.mainichikirei.jp/images/2024/03/14/20240314dog00m100002000c/003_size9.jpg",
-                    "type": "tab",
-                    "websiteCS": "inject-cs.js",
-                    "websiteUrl": "https://mainichikirei.jp/assets/favicons/browserconfig.xml#mid_aHR0cHM6Ly9zdG9yYWdlLm1haW5pY2hpa2lyZWkuanAvaW1hZ2VzLzIwMjQvMDMvMTQvMjAyNDAzMTRkb2cwMG0xMDAwMDIwMDBjLzAwM19zaXplOS5qcGc="
-                },
-                {
-                    "filename": "004_size9.jpg",
-                    "imageUrl": "https://storage.mainichikirei.jp/images/2024/03/14/20240314dog00m100002000c/004_size9.jpg",
-                    "type": "tab",
-                    "websiteCS": "inject-cs.js",
-                    "websiteUrl": "https://mainichikirei.jp/assets/favicons/browserconfig.xml#mid_aHR0cHM6Ly9zdG9yYWdlLm1haW5pY2hpa2lyZWkuanAvaW1hZ2VzLzIwMjQvMDMvMTQvMjAyNDAzMTRkb2cwMG0xMDAwMDIwMDBjLzAwNF9zaXplOS5qcGc="
-                },
-                {
-                    "filename": "005_size9.jpg",
-                    "imageUrl": "https://storage.mainichikirei.jp/images/2024/03/14/20240314dog00m100002000c/005_size9.jpg",
-                    "type": "tab",
-                    "websiteCS": "inject-cs.js",
-                    "websiteUrl": "https://mainichikirei.jp/assets/favicons/browserconfig.xml#mid_aHR0cHM6Ly9zdG9yYWdlLm1haW5pY2hpa2lyZWkuanAvaW1hZ2VzLzIwMjQvMDMvMTQvMjAyNDAzMTRkb2cwMG0xMDAwMDIwMDBjLzAwNV9zaXplOS5qcGc="
-                }
+                // site mixes _size9/_size10 per photo, whichever is the largest that exists; keep its filenames
+                tabImage("https://storage.mainichikirei.jp/images/2024/03/14/20240314dog00m100002000c/002_size9.jpg",
+                    "https://storage.mainichikirei.jp/w=1027,h=1450,f=webp:auto/images/2024/03/14/20240314dog00m100002000c/002_size9.jpg"),
+                tabImage("https://storage.mainichikirei.jp/images/2024/03/14/20240314dog00m100002000c/001_size9.jpg",
+                    "https://storage.mainichikirei.jp/w=360,f=webp:auto/images/2024/03/14/20240314dog00m100002000c/001_size9.jpg"),
+                tabImage("https://storage.mainichikirei.jp/images/2024/03/14/20240314dog00m100002000c/003_size9.jpg",
+                    "https://storage.mainichikirei.jp/w=360,f=webp:auto/images/2024/03/14/20240314dog00m100002000c/003_size9.jpg"),
+                tabImage("https://storage.mainichikirei.jp/images/2024/03/14/20240314dog00m100002000c/004_size9.jpg",
+                    "https://storage.mainichikirei.jp/w=360,f=webp:auto/images/2024/03/14/20240314dog00m100002000c/004_size9.jpg"),
+                tabImage("https://storage.mainichikirei.jp/images/2024/03/14/20240314dog00m100002000c/005_size10.jpg",
+                    "https://storage.mainichikirei.jp/w=360,f=webp:auto/images/2024/03/14/20240314dog00m100002000c/005_size10.jpg"),
+                tabImage("https://storage.mainichikirei.jp/images/2024/03/14/20240314dog00m100002000c/006_size10.jpg",
+                    "https://storage.mainichikirei.jp/w=360,f=webp:auto/images/2024/03/14/20240314dog00m100002000c/006_size10.jpg")
             ]);
     });
 
