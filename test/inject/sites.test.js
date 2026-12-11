@@ -70,7 +70,7 @@ test("Test sites.all", () => {
         "trilltrill.jp",
         "smart-flash.jp",
         "www.vivi.tv",
-        "domani.shogakukan.co.jp",
+        "oggi.jp",
         "encount.press",
         "www.vogue.co.jp",
         "anna-media.jp",

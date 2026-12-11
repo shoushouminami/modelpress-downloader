@@ -185,7 +185,7 @@ function register(siteModule) {
     require("./maquia.hpplus.jp"),
     require("./trilltrill.jp"),
     require("./www.vivi.tv"),
-    require("./domani.shogakukan.co.jp"),
+    require("./oggi.jp"),
     require("./mer-web.jp"),
     require("./seventeen-web.jp"),
     require("./withonline.jp"),
