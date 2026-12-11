@@ -34,7 +34,7 @@ function getLargeImgFromDom(imgDom) {
     }
 
     const url = getLargeImg(imgDom.src);
-    const a = imgDom.closest("a");
+    const a = imgDom.closest("a") ?? findPhotoLink(imgDom);
 
     const {statusId, photoId, userId} = getStatusIdFromUrl(a?.href);
     const filename = statusId && photoId && userId ? userId + "-" + statusId + "-" + photoId : utils.getFileName(url);
@@ -42,6 +42,18 @@ function getLargeImgFromDom(imgDom) {
         url,
         filename
     }
+}
+
+// new UI (2026-12): the "/status/<id>/photo/<n>" link is an overlay sibling of the <img>'s wrapper, not its ancestor
+function findPhotoLink(imgDom) {
+    let e = imgDom.parentElement;
+    for (let i = 0; i < 6 && e; i++, e = e.parentElement) {
+        const a = e.querySelector(":scope > a[href*='/photo/']");
+        if (a) {
+            return a;
+        }
+    }
+    return null;
 }
 
 const re = /^https:\/\/.*\/([^/]+)\/status\/(\d+)\/?(photo\/(\d+)\/?)?$/;
@@ -706,7 +718,48 @@ module.exports = {
 };
 
 function checkDOMForImages(images, options) {
-    // single post page vs timeline page
+    // new UI (2026-12): no data-testid attributes any more.
+    // single post page: focused post is div[tabindex=-1][data-navigation-stop], its own link is the aria-current timestamp
+    // timeline page: div[role=article][data-href]; quoted posts inside are div[role=link][data-href]
+    const focusedList = document.querySelectorAll("div[tabindex='-1'][data-navigation-stop]");
+    const postDOMList = focusedList.length > 0 ? focusedList : document.querySelectorAll("div[role='article'][data-href]");
+    for (const postDOM of postDOMList) {
+        // images (video thumbnails are nested deeper, so not matched by the direct child selector)
+        // logged out: trigger > img; logged in: trigger > a[href$=/photo/N] > img
+        utils.pushArray(
+            images,
+            utils.findDOMsWithCssSelector(
+                postDOM,
+                "[data-slot='xds-context-menu-trigger'] > img, [data-slot='xds-context-menu-trigger'] > a > img",
+                imgDom => imgDom.src?.indexOf("pbs.twimg.com/media/") > -1 ? getLargeImgFromDom(imgDom) : null
+            )
+        );
+
+        // video: attribute each <video> to the post that owns it (could be a quoted post)
+        if (options?.downloadVideo?.checked) {
+            const postHref = postDOM.getAttribute("data-href") ??
+                Array.from(postDOM.querySelectorAll("a[aria-current='page'][href*='/status/']"))
+                    .map(a => a.getAttribute("href"))
+                    .find(href => !href.match(/\/(photo|video)\/\d+/));
+            utils.pushArray(
+                images,
+                Array.from(postDOM.querySelectorAll("video"))
+                    .map(video => {
+                        const owner = video.closest("[data-href]");
+                        return owner && postDOM.contains(owner) ? owner.getAttribute("data-href") : postHref;
+                    })
+                    .filter(href => href)
+                    .map(href => new URL(href, location.origin).href)
+                    .map(url => ({ url: url, type: "msg", filename: getVideoFilenameFromStatusUrl(url, "mp4") }))
+            );
+        }
+    }
+
+    if (postDOMList.length > 0) {
+        return images;
+    }
+
+    // legacy UI
     const articleDOMList = document.querySelectorAll("article[tabindex='-1']")?.[0] ?
         document.querySelectorAll("article[tabindex='-1']") : document.querySelectorAll("article[data-testid='tweet']");
 
