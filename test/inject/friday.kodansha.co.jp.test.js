@@ -108,3 +108,49 @@ test("article/227839/photo/450f153f", async () => {
             }
         ]);
 });
+
+// photo page class names became hashed css modules (detail-module-scss-module__<hash>__mainImage / __thumbnails)
+test("article/488605/photo/22b8a4d0", async () => {
+    await testDirectDownload(
+        getBrowser(),
+        "https://friday.kodansha.co.jp/article/488605/photo/22b8a4d0",
+        "friday.kodansha.co.jp-article-488605-photo-22b8a4d0/",
+        [
+            {
+                "retries": [
+                    "https://res.cloudinary.com/fridaydigital/image/private/c_scale,dpr_2,f_auto,t_article_image,w_664/wpmedia/2026/12/6b213cf19354708157a82dd8176a5b2b.jpg"
+                ],
+                "url": "https://res.cloudinary.com/fridaydigital/image/private/c_scale,dpr_2,f_auto,t_article_image,w_664/wpmedia/2026/12/6b213cf19354708157a82dd8176a5b2b.jpg"
+            },
+            {
+                "retries": [
+                    "https://res.cloudinary.com/fridaydigital/image/private/c_scale,dpr_2.0,f_auto,t_thumb_square,w_72/wpmedia/2026/12/aaf7d9a563b02abdeab3eacfd9c6609f.jpg"
+                ],
+                "url": "https://res.cloudinary.com/fridaydigital/image/private/c_scale,dpr_2,f_auto,t_article_image,w_664/wpmedia/2026/12/aaf7d9a563b02abdeab3eacfd9c6609f.jpg"
+            },
+            {
+                "retries": [
+                    "https://res.cloudinary.com/fridaydigital/image/private/c_scale,dpr_2.0,f_auto,t_thumb_square,w_72/wpmedia/2026/12/a9873320e9dba1a7f0edeab53366be89.jpg"
+                ],
+                "url": "https://res.cloudinary.com/fridaydigital/image/private/c_scale,dpr_2,f_auto,t_article_image,w_664/wpmedia/2026/12/a9873320e9dba1a7f0edeab53366be89.jpg"
+            },
+            {
+                "retries": [
+                    "https://res.cloudinary.com/fridaydigital/image/private/c_scale,dpr_2.0,f_auto,t_thumb_square,w_72/wpmedia/2026/12/2cd384e63dc556bd9db10b5db9d8f80d.jpg"
+                ],
+                "url": "https://res.cloudinary.com/fridaydigital/image/private/c_scale,dpr_2,f_auto,t_article_image,w_664/wpmedia/2026/12/2cd384e63dc556bd9db10b5db9d8f80d.jpg"
+            },
+            {
+                "retries": [
+                    "https://res.cloudinary.com/fridaydigital/image/private/c_scale,dpr_2.0,f_auto,t_thumb_square,w_72/wpmedia/2026/12/34277bd5ae2fa7c3e24579a1ad7f86f5.jpg"
+                ],
+                "url": "https://res.cloudinary.com/fridaydigital/image/private/c_scale,dpr_2,f_auto,t_article_image,w_664/wpmedia/2026/12/34277bd5ae2fa7c3e24579a1ad7f86f5.jpg"
+            },
+            {
+                "retries": [
+                    "https://res.cloudinary.com/fridaydigital/image/private/c_scale,dpr_2.0,f_auto,t_thumb_square,w_72/wpmedia/2026/12/ba37480b01880a66abfc853690445ba3.jpg"
+                ],
+                "url": "https://res.cloudinary.com/fridaydigital/image/private/c_scale,dpr_2,f_auto,t_article_image,w_664/wpmedia/2026/12/ba37480b01880a66abfc853690445ba3.jpg"
+            }
+        ]);
+});

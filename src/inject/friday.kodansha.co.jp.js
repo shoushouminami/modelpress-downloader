@@ -20,8 +20,9 @@ module.exports = {
             "#main-contents article figure img", // article images
             "#main-contents article > div a > img", // article images
             "#main-contents article > div ul li a img", // article thumbnail images
-            "main div[class^='detail_photo'] > img", //photo page top image
-            "main ul[class^='detail_thumbnails'] li a img", //photo page thumbnail images
+            // class names are hashed css modules, e.g. detail-module-scss-module__LkwApW__mainImage
+            "main img[class*='__mainImage']", //photo page top image
+            "main ul[class*='__thumbnails'] li a img", //photo page thumbnail images
         ]) {
             utils.pushArray(o.images,
                 utils.findDOMsWithCssSelector(
