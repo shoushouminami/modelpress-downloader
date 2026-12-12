@@ -80,4 +80,15 @@ describe("Test suite natalie.mu", () => {
             ]);
     });
 
+    // single photo in NA_article_img/NA_article_img_thumb layout, no gallery list
+    test("music/news/702468", async () => {
+        await testDirectDownload(
+            getBrowser(),
+            "https://natalie.mu/music/news/702468",
+            "natalie.mu-music-news-702468/",
+            [
+                "https://ogre.natalie.mu/media/news/music/2026/0807/yosugala_art202608.jpg"
+            ]);
+    });
+
 })
