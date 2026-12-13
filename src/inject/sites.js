@@ -148,7 +148,6 @@ function register(siteModule) {
     require("./sirabee.com"),
     require("./e-talentbank.co.jp"),
     require("./www.tvlife.jp"),
-    require("./tvbros.jp"),
     require("./www.tvguide.or.jp"),
     require("./entamenext.com"),
     require("./entameclip.com"),

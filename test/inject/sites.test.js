@@ -1,7 +1,7 @@
 const sites = require("../../src/inject/sites");
 
 test("Test sites.all", () => {
-    expect(sites.all().length).toBe(146);
+    expect(sites.all().length).toBe(145);
     let hosts = [];
     let urls = [];
     sites.all().forEach((module) => {
@@ -99,7 +99,6 @@ test("Test sites.all", () => {
         "wanibooks-newscrunch.com",
         "sweetweb.jp",
         "eiga.com",
-        "tvbros.jp",
         "emomiu.jp",
         "www.lmaga.jp",
         "news.livedoor.com",
