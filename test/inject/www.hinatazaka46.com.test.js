@@ -25,15 +25,17 @@ describe("Test suite www.hinatazaka46.com", () => {
             ]);
     });
 
+
     test("s/official/artist/29?ima=0000", async () => {
         await testDirectDownload(
             getBrowser(),
             "https://www.hinatazaka46.com/s/official/artist/29?ima=0000",
             "正源司-陽子---メンバー---日向坂46公式サイト",
             [
-                "https://cdn.hinatazaka46.com/images/14/165/1a92a40f996f43ce58b2b701d46ef/1000_1000_102400.jpg"
+                "https://cdn.hinatazaka46.com/images/14/33e/3501014613a628c5697c13f7c2204/1000_1000_102400.jpg"
             ]);
     });
+
 
     test("s/official/diary/detail/70534?ima=0000&cd=member", async () => {
         await testDirectDownload(
